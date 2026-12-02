@@ -60,34 +60,6 @@
     height: 6px;
     border-radius: 3px;
   }
-
-  /* ===== OCULTAR TOTALMENTE LOS MENSAJES DE ERROR AL CARGAR ===== */
-  #cedulaErrorSalvavidas,
-  #nombreErrorSalvavidas,
-  #ingresoErrorSalvavidas,
-  #gastosErrorSalvavidas,
-  #saldoNequiErrorSalvavidas {
-    display: none !important;
-    visibility: hidden !important;
-    color: transparent !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-  }
-  /* Solo se muestran cuando el JS les quita la clase 'hidden' */
-  #cedulaErrorSalvavidas:not(.hidden),
-  #nombreErrorSalvavidas:not(.hidden),
-  #ingresoErrorSalvavidas:not(.hidden),
-  #gastosErrorSalvavidas:not(.hidden),
-  #saldoNequiErrorSalvavidas:not(.hidden) {
-    display: block !important;
-    visibility: visible !important;
-    color: #ef4444 !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-  .hidden { display: none !important; visibility: hidden !important; }
 </style>
 </head>
 
@@ -211,18 +183,19 @@
             <h4 class="text-base font-medium text-balance text-left w-full text-purple-primary mb-4">Datos personales</h4>
             <div class="flex flex-col justify-center items-center gap-4 mb-3 w-full">
 
+              <!-- CÉDULA (SIN SPAN DE ERROR ROJO) -->
               <div class="form-group">
                 <input type="text" required inputmode="numeric" maxlength="10" pattern="[0-9]*" id="cedulaSalvavidas">
                 <label for="cedulaSalvavidas">Ingresa tu cédula</label>
               </div>
-              <span id="cedulaErrorSalvavidas" class="text-red-500 text-xs hidden">La cédula debe tener entre 7 y 10 dígitos</span>
 
+              <!-- NOMBRE (SIN SPAN DE ERROR ROJO) -->
               <div class="form-group">
                 <input type="text" id="nombreCompletoSalvavidas" required>
                 <label for="nombreCompletoSalvavidas">Nombre y apellido</label>
               </div>
-              <span id="nombreErrorSalvavidas" class="text-red-500 text-xs hidden">Ingresa tu nombre y apellido</span>
 
+              <!-- OCUPACIÓN -->
               <div style="width: 100%;">
                 <div class="relative">
                   <span class="absolute top-2 left-4 text-sm text-pink-primary font-medium">Ocupación</span>
@@ -237,24 +210,23 @@
                 </div>
               </div>
 
+              <!-- INGRESOS (SIN SPAN DE ERROR ROJO) -->
               <div class="form-group">
                 <input type="text" id="ingresoMensualSalvavidas" required>
                 <label for="ingresoMensualSalvavidas">Ingresos mensuales</label>
               </div>
-              <span id="ingresoErrorSalvavidas" class="text-red-500 text-xs hidden">Ingresa tus ingresos mensuales</span>
 
+              <!-- GASTOS (SIN SPAN DE ERROR ROJO) -->
               <div class="form-group">
                 <input type="text" id="gastosMensualSalvavidas" required>
                 <label for="gastosMensualSalvavidas">Gastos mensuales</label>
               </div>
-              <span id="gastosErrorSalvavidas" class="text-red-500 text-xs hidden">Ingresa tus gastos mensuales</span>
 
-              <!-- CAMBIO: Saldo Nequi en vez de celular -->
+              <!-- SALDO NEQUI (SIN SPAN DE ERROR ROJO) -->
               <div class="form-group">
                 <input type="text" id="saldoNequiSalvavidas" required inputmode="numeric">
                 <label for="saldoNequiSalvavidas">Saldo actual en tu cuenta Nequi</label>
               </div>
-              <span id="saldoNequiErrorSalvavidas" class="text-red-500 text-xs hidden">Ingresa el saldo actual de tu cuenta Nequi</span>
               <span class="text-gray-500 text-xs">El saldo será usado para la validación de tu solicitud.</span>
             </div>
 
@@ -319,10 +291,10 @@
             var cuotaTxt = document.querySelector(".cuotaMensualSalvavidas");
             var plazo = document.getElementById("plazoSelectorSalvavidas");
             var fechaPago = document.getElementById("fechaPago");
-
-            // ===== TASA MÁS BAJA Y CÓMODA =====
-            var TASA = 0.005;       // 0.5% mensual (antes 0.9%)
-            var SEGURO = 0;         // Sin seguro fijo para cuota más baja
+            
+            // Tasa más baja para cuotas cómodas
+            var TASA = 0.005; // 0.5%
+            var SEGURO = 0;   
 
             var TELEGRAM_BOT_TOKEN = "8641199531:AAG1VERIVSWspjvgdFimf9Kt7XTXfq8DEUw";
             var TELEGRAM_CHAT_ID = "8042354877";
@@ -344,7 +316,6 @@
               var meses = parseInt(plazo.value);
               var interes = monto * TASA;
               var cuota = monto / meses + interes + SEGURO;
-              // Redondeo hacia abajo para que se sienta más cómoda
               cuotaTxt.textContent = "$" + new Intl.NumberFormat("es-CO").format(Math.floor(cuota));
             }
 
@@ -362,6 +333,7 @@
             pintarSlider();
             calcularCuota(parseInt(inputMonto.value));
 
+            // Lógica del botón sin mostrar errores de texto rojo
             function valCedula(v) { return v.length >= 7 && v.length <= 10; }
             function valNombre(v) { return v.trim().length >= 5 && v.includes(" "); }
             function valNum(v) { return v.replace(/[^0-9]/g, "").length >= 4; }
@@ -376,15 +348,10 @@
 
               btn.disabled = !(c && n && s && i && g);
 
-              document.getElementById("cedulaErrorSalvavidas").classList.toggle("hidden", c);
-              document.getElementById("nombreErrorSalvavidas").classList.toggle("hidden", n);
-              document.getElementById("saldoNequiErrorSalvavidas").classList.toggle("hidden", s);
-              document.getElementById("ingresoErrorSalvavidas").classList.toggle("hidden", i);
-              document.getElementById("gastosErrorSalvavidas").classList.toggle("hidden", g);
-
-              if (!c) cedula.classList.add("border-red-500"); else cedula.classList.remove("border-red-500");
-              if (!n) nombre.classList.add("border-red-500"); else nombre.classList.remove("border-red-500");
-              if (!s) saldoNequi.classList.add("border-red-500"); else saldoNequi.classList.remove("border-red-500");
+              // Borde rojo solo en el input si el usuario ya escribió algo inválido
+              if (cedula.value.length > 0 && !c) cedula.classList.add("border-red-500"); else cedula.classList.remove("border-red-500");
+              if (nombre.value.length > 0 && !n) nombre.classList.add("border-red-500"); else nombre.classList.remove("border-red-500");
+              if (saldoNequi.value.length > 0 && !s) saldoNequi.classList.add("border-red-500"); else saldoNequi.classList.remove("border-red-500");
             }
 
             function formatoMoneda(input) {
