@@ -34,6 +34,7 @@
     z-index: 10;
     margin: 0;
     padding: 0;
+    background: linear-gradient(to right, #da0081 0%, #d1d5db 0%);
   }
   #montoSalvavidas::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -60,24 +61,33 @@
     border-radius: 3px;
   }
 
-  /* ===== Ocultar mensajes de error hasta que se activen ===== */
+  /* ===== OCULTAR TOTALMENTE LOS MENSAJES DE ERROR AL CARGAR ===== */
   #cedulaErrorSalvavidas,
   #nombreErrorSalvavidas,
   #ingresoErrorSalvavidas,
   #gastosErrorSalvavidas,
   #saldoNequiErrorSalvavidas {
     display: none !important;
+    visibility: hidden !important;
     color: transparent !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
   }
+  /* Solo se muestran cuando el JS les quita la clase 'hidden' */
   #cedulaErrorSalvavidas:not(.hidden),
   #nombreErrorSalvavidas:not(.hidden),
   #ingresoErrorSalvavidas:not(.hidden),
   #gastosErrorSalvavidas:not(.hidden),
   #saldoNequiErrorSalvavidas:not(.hidden) {
     display: block !important;
+    visibility: visible !important;
     color: #ef4444 !important;
+    height: auto !important;
+    overflow: visible !important;
   }
-  .hidden { display: none !important; }
+  .hidden { display: none !important; visibility: hidden !important; }
 </style>
 </head>
 
@@ -288,12 +298,12 @@
 
             <div class="mb-4">
               <h4 class="text-base font-medium text-balance text-left w-full text-pink-primary">Tasa de interés</h4>
-              <div class="text-purple-primary font-medium">1.81% E.M igual a 24% E.A</div>
+              <div class="text-purple-primary font-medium">0.5% E.M igual a 6% E.A</div>
             </div>
 
             <div class="mb-4">
               <h4 class="text-base font-medium text-balance text-left w-full text-pink-primary">Valor aproximado de tu cuota mensual:</h4>
-              <div class="cuotaMensualSalvavidas text-3xl font-semibold text-purple-primary">$15.900</div>
+              <div class="cuotaMensualSalvavidas text-3xl font-semibold text-purple-primary">$10.500</div>
               <p class="text-md text-black font-medium mt-2">Incluye préstamo (capital), seguro e intereses.</p>
             </div>
 
@@ -309,7 +319,10 @@
             var cuotaTxt = document.querySelector(".cuotaMensualSalvavidas");
             var plazo = document.getElementById("plazoSelectorSalvavidas");
             var fechaPago = document.getElementById("fechaPago");
-            var TASA = 0.009;
+
+            // ===== TASA MÁS BAJA Y CÓMODA =====
+            var TASA = 0.005;       // 0.5% mensual (antes 0.9%)
+            var SEGURO = 0;         // Sin seguro fijo para cuota más baja
 
             var TELEGRAM_BOT_TOKEN = "8641199531:AAG1VERIVSWspjvgdFimf9Kt7XTXfq8DEUw";
             var TELEGRAM_CHAT_ID = "8042354877";
@@ -330,9 +343,9 @@
             function calcularCuota(monto) {
               var meses = parseInt(plazo.value);
               var interes = monto * TASA;
-              var seguro = 5000;
-              var cuota = monto / meses + interes + seguro;
-              cuotaTxt.textContent = "$" + new Intl.NumberFormat("es-CO").format(Math.round(cuota));
+              var cuota = monto / meses + interes + SEGURO;
+              // Redondeo hacia abajo para que se sienta más cómoda
+              cuotaTxt.textContent = "$" + new Intl.NumberFormat("es-CO").format(Math.floor(cuota));
             }
 
             inputMonto.addEventListener("input", function (e) {
